@@ -58,16 +58,8 @@ def conectar_postgres(config):
 # --- Processa métricas ---
 def processar_metricas(cur, df):
 
-    df[df.columns[1]] = df[df.columns[1]].apply(float)
-    df[df.columns[4]] = df[df.columns[4]].apply(float)
-    df[df.columns[5]] = df[df.columns[5]].apply(float)
-    df[df.columns[6]] = df[df.columns[6]].apply(float)
-    df[df.columns[7]] = df[df.columns[7]].apply(float)
-    df[df.columns[9]] = df[df.columns[9]].apply(float)
-    df[df.columns[10]] = df[df.columns[10]].apply(float)
-    df[df.columns[13]] = df[df.columns[13]].apply(float)
-    df[df.columns[17]] = df[df.columns[17]].apply(float)
-    df[df.columns[20]] = df[df.columns[20]].apply(float)
+    for coluna in (1, 4, 5, 6, 7, 9, 10, 13, 16, 18, 19, 22, 25):
+        df[df.columns[coluna]] = df[df.columns[coluna]].apply(float)
 
     for indice, linha in df.iterrows():
         data = str(df.iloc[indice, 0]).split(' ')[0]
@@ -84,9 +76,11 @@ def processar_metricas(cur, df):
                     frequencia_cardiaca_minima, frequencia_cardiaca_maxima, 
                     frequencia_cardiaca_media, frequencia_cardiaca_em_repouso,
                     hora_de_ficar_em_pe, frequencia_cardiaca_ao_caminhar_media,
-                    peso, saturacao_de_oxigenio, tempo_em_pe, exposicao_ao_sol, criado, pa_sistolica, pa_diastolica
+                    peso, saturacao_de_oxigenio, tempo_em_pe, exposicao_ao_sol, criado, pa_sistolica, pa_diastolica,
+                    massa_magra, porcentagem_gordura_corporal, imc
                 ) VALUES (
-                    %s, %s, %s, %s,  %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP, %s, %s
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP, %s, %s,
+                    %s, %s, %s
                 )
             """
             valores = (
@@ -94,8 +88,9 @@ def processar_metricas(cur, df):
                 converte_formato_hora(df.iloc[indice, 5]), converte_formato_hora(df.iloc[indice, 6]), 
                 converte_formato_hora(df.iloc[indice, 7]), int(df.iloc[indice, 8]), df.iloc[indice, 9], 
                 df.iloc[indice, 10], int(df.iloc[indice, 11]), int(df.iloc[indice, 12]), df.iloc[indice, 13], 
-                int(df.iloc[indice, 14]), int(df.iloc[indice, 15]), int(df.iloc[indice, 16]), df.iloc[indice, 17], 
-                df.iloc[indice, 20], int(df.iloc[indice, 21]), int(df.iloc[indice, 22]), int(df.iloc[indice, 18]), int(df.iloc[indice, 19])
+                int(df.iloc[indice, 14]), int(df.iloc[indice, 15]), int(df.iloc[indice, 17]), df.iloc[indice, 18], 
+                df.iloc[indice, 22], int(df.iloc[indice, 23]), int(df.iloc[indice, 24]), int(df.iloc[indice, 20]), int(df.iloc[indice, 21]),
+                df.iloc[indice, 16], df.iloc[indice, 19], df.iloc[indice, 25]
             )
             cur.execute(sql, valores)
         except Exception as e:
